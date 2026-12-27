@@ -1,0 +1,210 @@
+/* ===== Базовые стили ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #222;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ===== Фон заставки — светлый, спокойный ===== */
+.page-splash {
+  background: #f5f7fa;
+  background-image: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+}
+
+/* ===== Карточка ===== */
+.page-splash .splash-container {
+  position: relative;
+  z-index: 1;
+  background: #ffffff;
+  border: 1px solid #e3e8ef;
+  border-radius: 20px;
+  padding: 45px 50px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  max-width: 560px;
+  width: 90%;
+  animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== Заголовок из газетных букв (две строки) ===== */
+.game-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.title-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.title-letter {
+  display: inline-block;
+  font-size: 2.6rem;
+  font-weight: 900;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  padding: 2px 6px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.15);
+  transform: rotate(var(--angle, 0deg)) translateY(var(--shift, 0px));
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.25s ease,
+              background 0.25s ease;
+  cursor: default;
+  user-select: none;
+  line-height: 1.1;
+}
+
+/* Наведение — буква выравнивается и подсвечивается */
+.title-letter:hover {
+  transform: rotate(0deg) translateY(0) scale(1.15);
+  box-shadow: 0 0 18px 4px rgba(102, 126, 234, 0.35),
+              0 6px 14px rgba(0, 0, 0, 0.2);
+  background: #eef2ff;
+  z-index: 2;
+}
+
+/* ===== Индивидуальные цвета и повороты букв ===== */
+/* Первая строка: «Весёлый» (7 букв) */
+.title-line:nth-of-type(1) .title-letter:nth-child(1) { color: #e74c3c; --angle: -8deg;  --shift: -4px; }
+.title-line:nth-of-type(1) .title-letter:nth-child(2) { color: #f39c12; --angle:  6deg;  --shift:  3px; }
+.title-line:nth-of-type(1) .title-letter:nth-child(3) { color: #27ae60; --angle: -4deg;  --shift:  5px; }
+.title-line:nth-of-type(1) .title-letter:nth-child(4) { color: #2980b9; --angle: 10deg;  --shift: -3px; }
+.title-line:nth-of-type(1) .title-letter:nth-child(5) { color: #8e44ad; --angle: -6deg;  --shift:  2px; }
+.title-line:nth-of-type(1) .title-letter:nth-child(6) { color: #d35400; --angle:  8deg;  --shift: -5px; }
+.title-line:nth-of-type(1) .title-letter:nth-child(7) { color: #16a085; --angle: -9deg;  --shift:  4px; }
+
+/* Вторая строка: «текст» (5 букв) */
+.title-line:nth-of-type(2) .title-letter:nth-child(1) { color: #c0392b; --angle:  7deg;  --shift: -2px; }
+.title-line:nth-of-type(2) .title-letter:nth-child(2) { color: #2c3e50; --angle: -5deg;  --shift:  6px; }
+.title-line:nth-of-type(2) .title-letter:nth-child(3) { color: #e84393; --angle: 11deg;  --shift: -4px; }
+.title-line:nth-of-type(2) .title-letter:nth-child(4) { color: #27ae60; --angle: -7deg;  --shift:  3px; }
+.title-line:nth-of-type(2) .title-letter:nth-child(5) { color: #f39c12; --angle:  5deg;  --shift: -3px; }
+
+/* ===== Подзаголовок ===== */
+.game-subtitle {
+  color: #7a869a;
+  margin-bottom: 28px;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* ===== Строка: инпут + кнопка справа ===== */
+.auth-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.auth-row input {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 2px solid #dfe4ec;
+  border-radius: 12px;
+  font-size: 1rem;
+  background: #fafbfc;
+  color: #222;
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+}
+
+.auth-row input::placeholder {
+  color: #a5adb8;
+}
+
+.auth-row input:focus {
+  outline: none;
+  border-color: #667eea;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+}
+
+/* Кнопка «Вперёд» */
+.btn-forward {
+  flex: 0 0 auto;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 12px;
+  background: #667eea;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.btn-forward:hover {
+  transform: translateY(-2px);
+  background: #5568d3;
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.35);
+}
+
+.btn-forward:active {
+  transform: translateY(0);
+  background: #4a5cc0;
+}
+
+/* ===== Адаптив ===== */
+@media (max-width: 480px) {
+  .page-splash .splash-container {
+    padding: 32px 22px;
+  }
+
+  .auth-row {
+    flex-direction: column;
+  }
+
+  .auth-row input,
+  .btn-forward {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .title-letter {
+    font-size: 2rem;
+  }
+}
+
+/* ===== Футер ===== */
+.splash-footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #eef1f5;
+}
+
+.link-rating {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.link-rating:hover {
+  color: #4a5cc0;
+  text-decoration: underline;
+}

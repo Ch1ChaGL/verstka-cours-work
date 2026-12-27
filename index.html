@@ -1,11 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Курсовая работа - Марков Данил Петрович</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Весёлый текст — Заставка</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-    
+<body class="page-splash">
+
+  <div class="splash-container">
+
+    <h1 class="game-title" aria-label="Весёлый текст">
+      <span class="title-line">
+        <span class="title-letter">В</span>
+        <span class="title-letter">е</span>
+        <span class="title-letter">с</span>
+        <span class="title-letter">ё</span>
+        <span class="title-letter">л</span>
+        <span class="title-letter">ы</span>
+        <span class="title-letter">й</span>
+      </span>
+      <span class="title-line">
+        <span class="title-letter">т</span>
+        <span class="title-letter">е</span>
+        <span class="title-letter">к</span>
+        <span class="title-letter">с</span>
+        <span class="title-letter">т</span>
+      </span>
+    </h1>
+
+    <p class="game-subtitle">Восстанови рассыпанные слова и фразы!</p>
+
+    <form class="auth-row" id="authForm">
+      <input type="text" id="nickname" placeholder="Введи свой никнейм..." autocomplete="off" required>
+      <button type="submit" class="btn-forward" title="Вперёд">Вперёд ▶</button>
+    </form>
+
+    <p class="error-msg" id="errorMsg"></p>
+
+    <div class="splash-footer">
+      <a href="rating.html" class="link-rating">🏆 Рейтинг игроков</a>
+    </div>
+
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/splash.js"></script>
+
 </body>
 </html>
