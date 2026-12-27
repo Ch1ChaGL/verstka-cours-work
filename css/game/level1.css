@@ -1,0 +1,126 @@
+/* ===== Корзины ===== */
+.level1-baskets {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fafbfc;
+  border-top: 1px solid #eef1f5;
+}
+
+.level1-basket {
+  flex: 1;
+  padding: 16px 10px;
+  border: 2px dashed #c8d0dc;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 600;
+  color: #555;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.basket-label {
+  font-size: 0.95rem;
+}
+
+.basket-count {
+  font-size: 0.78rem;
+  color: #7a869a;
+  font-weight: 500;
+}
+
+.level1-basket.hover {
+  border-color: #667eea;
+  background: #eef2ff;
+  color: #667eea;
+  transform: scale(1.02);
+}
+
+.level1-basket.basket-flash {
+  border-color: #27ae60;
+  background: #e8f8ef;
+}
+
+.level1-basket.basket-complete {
+  border-color: #27ae60;
+  background: #d4f5e2;
+  box-shadow: 0 0 20px rgba(39, 174, 96, 0.4);
+}
+
+/* ===== Слова ===== */
+.level1-words {
+  position: relative;
+  height: 100%;
+  padding-bottom: 110px;
+}
+
+.level1-word {
+  position: absolute;
+  padding: 12px 22px;        /* было 9px 16px */
+  background: #667eea;
+  color: #fff;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1.15rem;        /* было 0.95rem */
+  cursor: grab;
+  user-select: none;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  animation: fallIn 0.45s ease both;
+  transition: transform 0.15s, box-shadow 0.15s;
+  z-index: 1;
+}
+
+.level1-word:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.45);
+}
+
+.level1-word.dragging {
+  cursor: grabbing;
+  z-index: 100;
+  transform: scale(1.12);
+  box-shadow: 0 10px 24px rgba(102, 126, 234, 0.55);
+  transition: none;
+}
+
+.level1-word.placed {
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.level1-word.shake {
+  animation: shake 0.4s;
+}
+
+@keyframes fallIn {
+  from { opacity: 0; transform: translateY(-25px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-6px); }
+  75%      { transform: translateX(6px); }
+}
+
+
+/* ===== Корзина при ошибке ===== */
+.level1-basket.basket-error {
+  border-color: #e74c3c;
+  background: #ffe9e6;
+  color: #c0392b;
+  animation: basketShake 0.4s;
+}
+
+@keyframes basketShake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-5px); }
+  75%      { transform: translateX(5px); }
+}

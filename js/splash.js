@@ -1,5 +1,6 @@
 /**
  * Логика заставки: ввод никнейма, сохранение в localStorage, переход на игру.
+ * Секретный вход в админку — тройной клик по букве «В».
  */
 
 const authForm = document.getElementById('authForm');
@@ -23,9 +24,30 @@ authForm.addEventListener('submit', (e) => {
     return;
   }
 
-  // Сохраняем текущего игрока
   Storage.setCurrentPlayer({ nickname });
-
-  // Переход на игру
   window.location.href = 'game.html';
+});
+
+// ===== Секретный вход в админку: тройной клик по «В» =====
+const secretLetter = document.getElementById('secretLetter');
+const adminBlock = document.getElementById('adminBlock');
+
+let clickCount = 0;
+let clickTimer = null;
+
+secretLetter.addEventListener('click', () => {
+  clickCount++;
+
+  // Сбрасываем счётчик, если пауза между кликами > 600 мс
+  clearTimeout(clickTimer);
+  clickTimer = setTimeout(() => {
+    clickCount = 0;
+  }, 600);
+
+  // Три клика подряд → показать/скрыть админку
+  if (clickCount === 3) {
+    clickCount = 0;
+    clearTimeout(clickTimer);
+    adminBlock.classList.toggle('visible');
+  }
 });

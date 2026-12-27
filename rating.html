@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Весёлый текст — Рейтинг</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/rating.css">
+</head>
+<body class="page-rating">
+
+  <div class="rating-container">
+
+    <a href="index.html" class="btn-back top">← На главную</a>
+
+    <h1 class="rating-title">🏆 Рейтинг игроков</h1>
+    <p class="rating-subtitle">Лучшие результаты всех партий</p>
+
+    <div class="rating-list" id="ratingList"></div>
+
+    <p class="rating-empty" id="ratingEmpty">Пока нет результатов. Сыграй первую игру! 🎮</p>
+
+    <button class="btn-show-all" id="showAllBtn">Показать все</button>
+
+  </div>
+
+  <button class="btn-up" id="btnUp" title="Наверх">↑</button>
+
+  <script src="js/storage.js"></script>
+  <script src="js/rating.js"></script>
+
+</body>
+</html>

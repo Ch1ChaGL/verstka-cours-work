@@ -12,7 +12,7 @@
 
     <h1 class="game-title" aria-label="Весёлый текст">
       <span class="title-line">
-        <span class="title-letter">В</span>
+        <span class="title-letter" id="secretLetter">В</span>
         <span class="title-letter">е</span>
         <span class="title-letter">с</span>
         <span class="title-letter">ё</span>
@@ -38,8 +38,19 @@
 
     <p class="error-msg" id="errorMsg"></p>
 
+
+    <div class="admin-block" id="adminBlock">
+      <p class="admin-label">🛠 Режим проверки — выбери уровень:</p>
+      <div class="admin-levels-row">
+        <a href="game.html?level=1" class="admin-level-btn">Уровень 1</a>
+        <a href="game.html?level=2" class="admin-level-btn">Уровень 2</a>
+        <a href="game.html?level=3" class="admin-level-btn">Уровень 3</a>
+      </div>
+    </div>
+
     <div class="splash-footer">
       <a href="rating.html" class="link-rating">🏆 Рейтинг игроков</a>
+      <p class="secret-hint">Подсказка: трижды кликни по букве «В» — откроется режим проверки уровней</p>
     </div>
 
   </div>

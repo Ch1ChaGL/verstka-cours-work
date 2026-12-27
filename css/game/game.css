@@ -1,0 +1,168 @@
+/* ===== Страница ===== */
+.page-game {
+  background: #f5f7fa;
+  display: block;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+/* ===== Шапка ===== */
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px 18px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.player-name {
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.header-center {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.level-badge {
+  font-weight: 600;
+  color: #667eea;
+}
+
+.score {
+  position: relative;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+/* ===== Таймер ===== */
+.timer-block {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timer {
+  font-size: 1.2rem;
+  font-weight: 700;
+  transition: color 0.3s;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer.green  { color: #27ae60; }
+.timer.yellow { color: #f39c12; }
+.timer.red    { color: #e74c3c; animation: timerPulse 0.8s infinite; }
+
+.timer-bar-wrap {
+  width: 80px;
+  height: 6px;
+  background: #e3e8ef;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.timer-bar {
+  height: 100%;
+  width: 100%;
+  background: #27ae60;
+  border-radius: 999px;
+  transition: width 0.3s linear, background 0.3s;
+}
+
+.timer-bar.green  { background: #27ae60; }
+.timer-bar.yellow { background: #f39c12; }
+.timer-bar.red    { background: #e74c3c; }
+
+@keyframes timerPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.15); }
+}
+
+/* ===== Кнопка ===== */
+.btn-finish {
+  padding: 8px 14px;
+  border: 1px solid #f4c7c1;
+  border-radius: 10px;
+  background: #fff5f4;
+  color: #d6544a;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-finish:hover {
+  background: #ffe9e6;
+  border-color: #e74c3c;
+}
+
+/* ===== Поле ===== */
+.game-field {
+  position: relative;
+  background: #fff;
+  border-radius: 14px;
+  height: calc(100vh - 120px);
+  min-height: 400px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.level-stub {
+  padding: 30px;
+  color: #7a869a;
+  text-align: center;
+}
+
+/* ===== Всплывашка штрафа таймера ===== */
+.timer-penalty {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e74c3c;
+  background: #ffe9e6;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: penaltyFloat 1s ease-out forwards;
+}
+
+@keyframes penaltyFloat {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(0); }
+  20%  { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+}
+
+/* ===== Всплывашка изменения баллов ===== */
+.score-popup {
+  position: absolute;
+  top: -6px;
+  left: 100%;
+  margin-left: 8px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: scoreFloat 1s ease-out forwards;
+}
+
+.score-popup.positive { color: #27ae60; }
+.score-popup.negative { color: #e74c3c; }
+
+@keyframes scoreFloat {
+  0%   { opacity: 0; transform: translateY(0) scale(0.8); }
+  20%  { opacity: 1; transform: translateY(-4px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-22px) scale(1); }
+}
