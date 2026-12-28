@@ -7,12 +7,12 @@
 let level1Dragging = null;
 let level1DragOffsetX = 0;
 let level1DragOffsetY = 0;
-let level1OrigLeft = '';
-let level1OrigTop = '';
+let level1OrigLeft = "";
+let level1OrigTop = "";
 
 function startLevel1() {
-  const data = LEVEL1_DATA;
-  const field = document.getElementById('gameField');
+  const data = LEVELS[1];
+  const field = document.getElementById("gameField");
 
   // 1. Случайные категории
   const cats = [...data.categories].sort(() => Math.random() - 0.5);
@@ -20,10 +20,10 @@ function startLevel1() {
 
   // 2. Слова для каждой категории
   const chosenWords = [];
-  chosenCats.forEach(cat => {
+  chosenCats.forEach((cat) => {
     const words = data.words[cat.id] || [];
     const shuffled = [...words].sort(() => Math.random() - 0.5);
-    shuffled.slice(0, data.level.wordsPerCategory).forEach(word => {
+    shuffled.slice(0, data.level.wordsPerCategory).forEach((word) => {
       chosenWords.push({ word, category: cat.id });
     });
   });
@@ -37,17 +37,17 @@ function startLevel1() {
     words: chosenWords,
     total: chosenWords.length,
     done: 0,
-    basketsDone: {}
+    basketsDone: {},
   };
-  chosenCats.forEach(c => gameState.levelData.basketsDone[c.id] = 0);
+  chosenCats.forEach((c) => (gameState.levelData.basketsDone[c.id] = 0));
 
   // 5. Корзины
-  const basketsWrap = document.createElement('div');
-  basketsWrap.className = 'level1-baskets';
+  const basketsWrap = document.createElement("div");
+  basketsWrap.className = "level1-baskets";
 
-  chosenCats.forEach(cat => {
-    const el = document.createElement('div');
-    el.className = 'level1-basket';
+  chosenCats.forEach((cat) => {
+    const el = document.createElement("div");
+    el.className = "level1-basket";
     el.dataset.type = cat.id;
     el.innerHTML = `
       <span class="basket-label">${cat.label}</span>
@@ -59,19 +59,19 @@ function startLevel1() {
   field.appendChild(basketsWrap);
 
   // 6. Слова
-  const wordsWrap = document.createElement('div');
-  wordsWrap.className = 'level1-words';
+  const wordsWrap = document.createElement("div");
+  wordsWrap.className = "level1-words";
 
   chosenWords.forEach((w, index) => {
-    const el = document.createElement('div');
-    el.className = 'level1-word';
+    const el = document.createElement("div");
+    el.className = "level1-word";
     el.textContent = w.word;
     el.dataset.type = w.category;
     el.dataset.index = index;
 
-    el.style.left = (5 + Math.random() * 75) + '%';
-    el.style.top = (5 + Math.random() * 55) + '%';
-    el.style.animationDelay = (index * 0.06) + 's';
+    el.style.left = 5 + Math.random() * 75 + "%";
+    el.style.top = 5 + Math.random() * 55 + "%";
+    el.style.animationDelay = index * 0.06 + "s";
 
     wordsWrap.appendChild(el);
   });
@@ -84,32 +84,32 @@ function startLevel1() {
 
 // ===== Drag & Drop =====
 function initLevel1Drag() {
-  const words = document.querySelectorAll('.level1-word');
-  const baskets = document.querySelectorAll('.level1-basket');
+  const words = document.querySelectorAll(".level1-word");
+  const baskets = document.querySelectorAll(".level1-basket");
 
-  words.forEach(word => {
-    word.addEventListener('mousedown', onLevel1MouseDown);
+  words.forEach((word) => {
+    word.addEventListener("mousedown", onLevel1MouseDown);
   });
 
-  baskets.forEach(basket => {
-    basket.addEventListener('mouseover', () => {
-      if (level1Dragging) basket.classList.add('hover');
+  baskets.forEach((basket) => {
+    basket.addEventListener("mouseover", () => {
+      if (level1Dragging) basket.classList.add("hover");
     });
-    basket.addEventListener('mouseout', () => {
-      basket.classList.remove('hover');
+    basket.addEventListener("mouseout", () => {
+      basket.classList.remove("hover");
     });
   });
 }
 
 function onLevel1MouseDown(e) {
   const word = e.currentTarget;
-  if (word.classList.contains('placed')) return;
+  if (word.classList.contains("placed")) return;
 
   // Снимаем анимацию появления — чтобы при возврате не прыгало
-  word.style.animation = 'none';
+  word.style.animation = "none";
 
   level1Dragging = word;
-  word.classList.add('dragging');
+  word.classList.add("dragging");
 
   // Запоминаем исходные позиции
   level1OrigLeft = word.style.left;
@@ -119,8 +119,8 @@ function onLevel1MouseDown(e) {
   level1DragOffsetX = e.clientX - rect.left;
   level1DragOffsetY = e.clientY - rect.top;
 
-  document.addEventListener('mousemove', onLevel1MouseMove);
-  document.addEventListener('mouseup', onLevel1MouseUp);
+  document.addEventListener("mousemove", onLevel1MouseMove);
+  document.addEventListener("mouseup", onLevel1MouseUp);
 
   e.preventDefault();
 }
@@ -128,35 +128,39 @@ function onLevel1MouseDown(e) {
 function onLevel1MouseMove(e) {
   if (!level1Dragging) return;
 
-  const field = document.getElementById('gameField');
+  const field = document.getElementById("gameField");
   const fieldRect = field.getBoundingClientRect();
 
-  level1Dragging.style.position = 'absolute';
-  level1Dragging.style.left = (e.clientX - fieldRect.left - level1DragOffsetX) + 'px';
-  level1Dragging.style.top = (e.clientY - fieldRect.top - level1DragOffsetY) + 'px';
+  level1Dragging.style.position = "absolute";
+  level1Dragging.style.left =
+    e.clientX - fieldRect.left - level1DragOffsetX + "px";
+  level1Dragging.style.top =
+    e.clientY - fieldRect.top - level1DragOffsetY + "px";
 }
 
 function onLevel1MouseUp(e) {
   if (!level1Dragging) return;
 
   const word = level1Dragging;
-  word.classList.remove('dragging');
+  word.classList.remove("dragging");
 
   // Ищем корзину по координатам вручную
   let basket = null;
-  const baskets = document.querySelectorAll('.level1-basket');
+  const baskets = document.querySelectorAll(".level1-basket");
 
-  baskets.forEach(b => {
+  baskets.forEach((b) => {
     const rect = b.getBoundingClientRect();
     if (
-      e.clientX >= rect.left && e.clientX <= rect.right &&
-      e.clientY >= rect.top && e.clientY <= rect.bottom
+      e.clientX >= rect.left &&
+      e.clientX <= rect.right &&
+      e.clientY >= rect.top &&
+      e.clientY <= rect.bottom
     ) {
       basket = b;
     }
   });
 
-  const points = LEVEL1_DATA.points;
+  const points = LEVELS[1].points;
 
   if (basket) {
     const wordType = word.dataset.type;
@@ -164,7 +168,7 @@ function onLevel1MouseUp(e) {
 
     if (wordType === basketType) {
       // ===== ПРАВИЛЬНО =====
-      word.classList.add('placed');
+      word.classList.add("placed");
       setTimeout(() => word.remove(), 300);
 
       gameState.score += points.correctDrop;
@@ -173,20 +177,20 @@ function onLevel1MouseUp(e) {
       const done = gameState.levelData.basketsDone;
       done[basketType]++;
 
-      const countEl = basket.querySelector('.basket-count');
+      const countEl = basket.querySelector(".basket-count");
       if (countEl) {
-        countEl.textContent = `${done[basketType]} / ${LEVEL1_DATA.level.wordsPerCategory}`;
+        countEl.textContent = `${done[basketType]} / ${LEVELS[1].level.wordsPerCategory}`;
       }
 
-      basket.classList.add('basket-flash');
-      setTimeout(() => basket.classList.remove('basket-flash'), 300);
+      basket.classList.add("basket-flash");
+      setTimeout(() => basket.classList.remove("basket-flash"), 300);
 
-      if (done[basketType] === LEVEL1_DATA.level.wordsPerCategory) {
+      if (done[basketType] === LEVELS[1].level.wordsPerCategory) {
         gameState.score += points.categoryComplete;
-        showScoreChange(points.categoryComplete, 400);   // ← задержка 400 мс
+        showScoreChange(points.categoryComplete, 400); // ← задержка 400 мс
 
-        basket.classList.add('basket-complete');
-        setTimeout(() => basket.classList.remove('basket-complete'), 700);
+        basket.classList.add("basket-complete");
+        setTimeout(() => basket.classList.remove("basket-complete"), 700);
       }
 
       gameState.levelData.done++;
@@ -195,15 +199,14 @@ function onLevel1MouseUp(e) {
       if (gameState.levelData.done >= gameState.levelData.total) {
         onLevelComplete();
       }
-
     } else {
       // ===== НЕПРАВИЛЬНО =====
-      word.classList.add('shake');
-      setTimeout(() => word.classList.remove('shake'), 400);
+      word.classList.add("shake");
+      setTimeout(() => word.classList.remove("shake"), 400);
 
       // Корзина краснеет и трясётся
-      basket.classList.add('basket-error');
-      setTimeout(() => basket.classList.remove('basket-error'), 500);
+      basket.classList.add("basket-error");
+      setTimeout(() => basket.classList.remove("basket-error"), 500);
 
       // Всплывашка «−2 сек» над таймером
       showTimerPenalty(points.wrongDropPenaltySec);
@@ -217,19 +220,19 @@ function onLevel1MouseUp(e) {
       updateHeader();
 
       // Возвращаем слово на исходное место
-      word.style.position = '';
+      word.style.position = "";
       word.style.left = level1OrigLeft;
       word.style.top = level1OrigTop;
     }
   } else {
     // Отпустили вне корзины — вернуть на место
-    word.style.position = '';
+    word.style.position = "";
     word.style.left = level1OrigLeft;
     word.style.top = level1OrigTop;
   }
 
   // Очистка
   level1Dragging = null;
-  document.removeEventListener('mousemove', onLevel1MouseMove);
-  document.removeEventListener('mouseup', onLevel1MouseUp);
+  document.removeEventListener("mousemove", onLevel1MouseMove);
+  document.removeEventListener("mouseup", onLevel1MouseUp);
 }

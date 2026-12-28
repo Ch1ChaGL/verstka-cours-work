@@ -4,30 +4,34 @@
  */
 
 const gameState = {
-  nickname: '',
+  nickname: "",
   score: 0,
   currentLevel: 0,
   timeLeft: 0,
   timeLimit: 0,
   timerId: null,
   levelData: null,
-  adminMode: false
+  adminMode: false,
 };
 
 // Реестр уровней
 const LEVELS = {
-  1: LEVEL1_DATA
+  1: LEVEL1_DATA,
+  2: LEVEL2_DATA,
+  3: LEVEL3_DATA,
 };
 
 // ===== Инициализация =====
 function initGame() {
   const player = Storage.getCurrentPlayer();
-  gameState.nickname = player ? player.nickname : 'Игрок';
-  document.getElementById('playerName').textContent = gameState.nickname;
+  gameState.nickname = player ? player.nickname : "Игрок";
+  document.getElementById("playerName").textContent = gameState.nickname;
 
-  document.getElementById('finishBtn').addEventListener('click', finishLevel);
+  document.getElementById("finishBtn").addEventListener("click", finishLevel);
 
-  startLevel(1);
+  // game.html?level=2 — быстрый запуск нужного уровня для проверки
+  const asked = Number(new URLSearchParams(location.search).get("level"));
+  startLevel(LEVELS[asked] ? asked : 1);
 }
 
 // ===== Запуск уровня =====
@@ -35,7 +39,7 @@ function startLevel(levelNumber) {
   const levelData = LEVELS[levelNumber];
 
   if (!levelData) {
-    console.error('Уровень', levelNumber, 'не найден');
+    console.error("Уровень", levelNumber, "не найден");
     return;
   }
 
@@ -44,13 +48,16 @@ function startLevel(levelNumber) {
     gameState.timerId = null;
   }
 
+  stopLevel2();
+  stopLevel3();
+
   gameState.currentLevel = levelNumber;
   gameState.timeLeft = levelData.level.timeLimit;
   gameState.timeLimit = levelData.level.timeLimit;
   gameState.levelData = null;
 
-  const field = document.getElementById('gameField');
-  field.innerHTML = '';
+  const field = document.getElementById("gameField");
+  field.innerHTML = "";
 
   updateHeader();
   startTimer();
@@ -66,8 +73,8 @@ function startLevel(levelNumber) {
 
 // ===== Шапка =====
 function updateHeader() {
-  document.getElementById('levelNum').textContent = gameState.currentLevel;
-  document.getElementById('score').textContent = gameState.score;
+  document.getElementById("levelNum").textContent = gameState.currentLevel;
+  document.getElementById("score").textContent = gameState.score;
   updateTimerUI();
 }
 
@@ -86,34 +93,43 @@ function startTimer() {
 }
 
 function updateTimerUI() {
-  const timerEl = document.getElementById('timer');
-  const barEl = document.getElementById('timerBar');
+  const timerEl = document.getElementById("timer");
+  const barEl = document.getElementById("timerBar");
 
   if (!timerEl || !barEl) return;
 
   timerEl.textContent = gameState.timeLeft;
 
   const percent = (gameState.timeLeft / gameState.timeLimit) * 100;
-  barEl.style.width = percent + '%';
+  barEl.style.width = percent + "%";
 
-  timerEl.classList.remove('green', 'yellow', 'red');
-  barEl.classList.remove('green', 'yellow', 'red');
+  timerEl.classList.remove("green", "yellow", "red");
+  barEl.classList.remove("green", "yellow", "red");
 
   if (percent > 50) {
-    timerEl.classList.add('green');
-    barEl.classList.add('green');
+    timerEl.classList.add("green");
+    barEl.classList.add("green");
   } else if (percent > 25) {
-    timerEl.classList.add('yellow');
-    barEl.classList.add('yellow');
+    timerEl.classList.add("yellow");
+    barEl.classList.add("yellow");
   } else {
-    timerEl.classList.add('red');
-    barEl.classList.add('red');
+    timerEl.classList.add("red");
+    barEl.classList.add("red");
   }
 }
 
 function onTimeOut() {
-  alert('⏰ Время вышло! Уровень провален.');
-  startLevel(gameState.currentLevel);
+  stopLevel2();
+  stopLevel3();
+
+  Storage.saveResult({
+    nickname: gameState.nickname,
+    score: gameState.score,
+    level: gameState.currentLevel,
+  });
+
+  alert("⏰ Время вышло! Уровень провален. Результат сохранён.");
+  window.location.href = "rating.html";
 }
 
 // ===== Бонус за скорость =====
@@ -130,7 +146,7 @@ function getSpeedBonus(timeLeft, speedBonus) {
 
 // ===== Завершение игры досрочно =====
 function finishLevel() {
-  if (!confirm('Завершить игру? Результат будет сохранён.')) return;
+  if (!confirm("Завершить игру? Результат будет сохранён.")) return;
 
   if (gameState.timerId) {
     clearInterval(gameState.timerId);
@@ -141,11 +157,11 @@ function finishLevel() {
   Storage.saveResult({
     nickname: gameState.nickname,
     score: gameState.score,
-    level: gameState.currentLevel
+    level: gameState.currentLevel,
   });
 
-  alert('Игра завершена. Результат сохранён.');
-  window.location.href = 'index.html';
+  alert("Игра завершена. Результат сохранён.");
+  window.location.href = "index.html";
 }
 
 // ===== Успешное прохождение уровня =====
@@ -164,10 +180,10 @@ function onLevelComplete() {
     showScoreChange(bonus);
     alert(`🎉 Уровень пройден! Бонус за скорость: +${bonus} баллов.`);
   } else {
-    alert('🎉 Уровень пройден!');
+    alert("🎉 Уровень пройден!");
   }
 
-  if (gameState.currentLevel < 3) {
+  if (LEVELS[gameState.currentLevel + 1]) {
     startLevel(gameState.currentLevel + 1);
   } else {
     onGameComplete();
@@ -178,10 +194,10 @@ function onGameComplete() {
   Storage.saveResult({
     nickname: gameState.nickname,
     score: gameState.score,
-    level: 3
+    level: gameState.currentLevel,
   });
-  alert('🏆 Игра завершена! Ваш результат сохранён.');
-  window.location.href = 'rating.html';
+  alert("🏆 Игра завершена! Ваш результат сохранён.");
+  window.location.href = "rating.html";
 }
 
 // ===== Общие всплывашки =====
@@ -191,11 +207,11 @@ function onGameComplete() {
  * @param {number} seconds — например, -2
  */
 function showTimerPenalty(seconds) {
-  const timerBlock = document.querySelector('.timer-block');
+  const timerBlock = document.querySelector(".timer-block");
   if (!timerBlock) return;
 
-  const penalty = document.createElement('span');
-  penalty.className = 'timer-penalty';
+  const penalty = document.createElement("span");
+  penalty.className = "timer-penalty";
   penalty.textContent = `${seconds} сек`;
 
   timerBlock.appendChild(penalty);
@@ -209,12 +225,12 @@ function showTimerPenalty(seconds) {
  */
 function showScoreChange(delta, delay = 0) {
   setTimeout(() => {
-    const scoreEl = document.querySelector('.score');
+    const scoreEl = document.querySelector(".score");
     if (!scoreEl) return;
 
-    const popup = document.createElement('span');
-    popup.className = 'score-popup ' + (delta > 0 ? 'positive' : 'negative');
-    popup.textContent = (delta > 0 ? '+' : '') + delta;
+    const popup = document.createElement("span");
+    popup.className = "score-popup " + (delta > 0 ? "positive" : "negative");
+    popup.textContent = (delta > 0 ? "+" : "") + delta;
 
     scoreEl.appendChild(popup);
     setTimeout(() => popup.remove(), 1000);
@@ -222,4 +238,4 @@ function showScoreChange(delta, delay = 0) {
 }
 
 // ===== Старт =====
-document.addEventListener('DOMContentLoaded', initGame);
+document.addEventListener("DOMContentLoaded", initGame);

@@ -51,7 +51,7 @@ function stopLevel2() {
 // Плавный разгон: чем больше слов набрано, тем быстрее
 function level2Lerp(from, to) {
   // начало + разница * доля пройденного (от 0 до 1)
-  return from + (to - from) * (level2.done / LEVEL2_DATA.level.goal);
+  return from + (to - from) * (level2.done / LEVELS[2].level.goal);
 }
 
 // Приводит букву к нижнему регистру и считает «ё» за «е»
@@ -63,9 +63,7 @@ function spawnLevel2Word() {
   // Первые буквы слов, которые уже на экране
   const busy = level2.words.map((w) => level2Norm(w.text[0]));
   // Слова из списка, которые начинаются на другие буквы
-  const pool = LEVEL2_DATA.words.filter(
-    (w) => !busy.includes(level2Norm(w[0])),
-  );
+  const pool = LEVELS[2].words.filter((w) => !busy.includes(level2Norm(w[0])));
   // Подходящих слов нет, ничего не создаём
   if (!pool.length) return;
 
@@ -96,7 +94,7 @@ function level2Tick(now) {
   // Сколько секунд прошло с прошлого кадра (не больше 0.05)
   const dt = Math.min((now - level2.last) / 1000, 0.05);
   level2.last = now;
-  const speed = LEVEL2_DATA.speed;
+  const speed = LEVELS[2].speed;
   const field = document.getElementById("gameField");
 
   // Копим время с появления последнего слова
@@ -144,7 +142,7 @@ function removeLevel2Word(word, cls) {
 
 // Слово упало: штраф по баллам и времени; если время кончилось, конец игры
 function missLevel2Word(word) {
-  const points = LEVEL2_DATA.points;
+  const points = LEVELS[2].points;
   removeLevel2Word(word, "missed");
 
   // Отнимаем баллы (miss отрицательный)
@@ -238,13 +236,13 @@ function completeLevel2Word(word) {
   // Набрано на одно слово больше
   level2.done++;
   // Начисляем баллы
-  gameState.score += LEVEL2_DATA.points.perWord;
-  showScoreChange(LEVEL2_DATA.points.perWord);
+  gameState.score += LEVELS[2].points.perWord;
+  showScoreChange(LEVELS[2].points.perWord);
   updateHeader();
   updateLevel2Progress();
 
   // Набрали нужное количество: уровень пройден
-  if (level2.done >= LEVEL2_DATA.level.goal) {
+  if (level2.done >= LEVELS[2].level.goal) {
     stopLevel2();
     onLevelComplete();
   }
@@ -254,5 +252,5 @@ function completeLevel2Word(word) {
 function updateLevel2Progress() {
   // Находим счётчик и пишем в него новый текст
   document.querySelector(".level2-progress").textContent =
-    `Набрано ${level2.done} из ${LEVEL2_DATA.level.goal}`;
+    `Набрано ${level2.done} из ${LEVELS[2].level.goal}`;
 }
