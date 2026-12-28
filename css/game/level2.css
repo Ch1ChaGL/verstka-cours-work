@@ -1,0 +1,31 @@
+.level2-progress, .level2-hint { position: absolute; top: 12px; font-weight: 600; color: #7a869a; }
+.level2-progress { left: 16px; }
+.level2-hint { right: 16px; }
+
+.level2-floor {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+  background: #f4c7c1;
+}
+
+.level2-word {
+  position: absolute;
+  padding: 6px 14px;
+  border: 2px solid #dfe4ff;
+  border-radius: 10px;
+  background: #f4f6ff;
+  color: #2c3e50;
+  font-size: 1.3rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.level2-word b { color: #27ae60; }
+.level2-word.target { border-color: #667eea; z-index: 2; }
+.level2-word.danger { background: #fff5f4; border-color: #e74c3c; }
+.level2-word.caught { opacity: 0; transform: scale(1.3); transition: 0.3s; }
+.level2-word.missed { opacity: 0; transform: scaleY(0.3); transition: 0.3s; }
+.level2-word.shake { animation: level2Shake 0.3s; }
+
+@keyframes level2Shake {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
