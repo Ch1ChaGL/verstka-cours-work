@@ -58,9 +58,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-.timer.green  { color: #27ae60; }
-.timer.yellow { color: #f39c12; }
-.timer.red    { color: #e74c3c; animation: timerPulse 0.8s infinite; }
+.timer.green {
+  color: #27ae60;
+}
+.timer.yellow {
+  color: #f39c12;
+}
+.timer.red {
+  color: #e74c3c;
+  animation: timerPulse 0.8s infinite;
+}
 
 .timer-bar-wrap {
   width: 80px;
@@ -75,16 +82,29 @@
   width: 100%;
   background: #27ae60;
   border-radius: 999px;
-  transition: width 0.3s linear, background 0.3s;
+  transition:
+    width 0.3s linear,
+    background 0.3s;
 }
 
-.timer-bar.green  { background: #27ae60; }
-.timer-bar.yellow { background: #f39c12; }
-.timer-bar.red    { background: #e74c3c; }
+.timer-bar.green {
+  background: #27ae60;
+}
+.timer-bar.yellow {
+  background: #f39c12;
+}
+.timer-bar.red {
+  background: #e74c3c;
+}
 
 @keyframes timerPulse {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.15); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
 }
 
 /* ===== Кнопка ===== */
@@ -140,9 +160,18 @@
 }
 
 @keyframes penaltyFloat {
-  0%   { opacity: 0; transform: translateX(-50%) translateY(0); }
-  20%  { opacity: 1; transform: translateX(-50%) translateY(-6px); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(0);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-6px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20px);
+  }
 }
 
 /* ===== Всплывашка изменения баллов ===== */
@@ -158,11 +187,65 @@
   animation: scoreFloat 1s ease-out forwards;
 }
 
-.score-popup.positive { color: #27ae60; }
-.score-popup.negative { color: #e74c3c; }
+.score-popup.positive {
+  color: #27ae60;
+}
+.score-popup.negative {
+  color: #e74c3c;
+}
 
 @keyframes scoreFloat {
-  0%   { opacity: 0; transform: translateY(0) scale(0.8); }
-  20%  { opacity: 1; transform: translateY(-4px) scale(1.1); }
-  100% { opacity: 0; transform: translateY(-22px) scale(1); }
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(1);
+  }
+}
+/* ===== Модальное окно ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(16, 20, 37, 0.6);
+}
+.modal {
+  max-width: 360px;
+  width: 100%;
+  padding: 28px;
+  border-radius: 16px;
+  background: #fff;
+  color: #2c3e50;
+  text-align: center;
+}
+.modal-text {
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.modal button {
+  margin: 0 6px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.modal-ok {
+  background: #667eea;
+  color: #fff;
+}
+.modal-cancel {
+  background: #e8ebf5;
+  color: #2c3e50;
 }

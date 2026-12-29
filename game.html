@@ -1,44 +1,47 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Весёлый текст — Игра</title>
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/game/game.css" />
-    <link rel="stylesheet" href="css/game/level1.css" />
-    <link rel="stylesheet" href="css/game/level2.css" />
-    <link rel="stylesheet" href="css/game/level3.css" />
-  </head>
-  <body class="page-game">
-    <header class="game-header">
-      <span class="player-name" id="playerName">Игрок</span>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Весёлый текст — Игра</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game/game.css">
+  <link rel="stylesheet" href="css/game/level1.css">
+  <link rel="stylesheet" href="css/game/level2.css">
+  <link rel="stylesheet" href="css/game/level3.css">
+</head>
+<body class="page-game">
 
-      <div class="header-center">
-        <span class="level-badge">Уровень <span id="levelNum">1</span></span>
+  <header class="game-header">
+    <span class="player-name" id="playerName">Игрок</span>
 
-        <div class="timer-block">
-          <span class="timer" id="timer">60</span>
-          <div class="timer-bar-wrap">
-            <div class="timer-bar" id="timerBar"></div>
-          </div>
+    <div class="header-center">
+      <span class="level-badge">Уровень <span id="levelNum">1</span></span>
+
+      <div class="timer-block">
+        <span class="timer" id="timer">60</span>
+        <div class="timer-bar-wrap">
+          <div class="timer-bar" id="timerBar"></div>
         </div>
-
-        <span class="score">Баллы: <span id="score">0</span></span>
       </div>
 
-      <button class="btn-finish" id="finishBtn">Завершить</button>
-    </header>
+      <span class="score">Баллы: <span id="score">0</span></span>
+    </div>
 
-    <main class="game-field" id="gameField"></main>
+    <button class="btn-finish" id="finishBtn">Завершить</button>
+  </header>
 
-    <script src="js/storage.js"></script>
-    <script src="js/data/level1-data.js"></script>
-    <script src="js/data/level2-data.js"></script>
-    <script src="js/data/level3-data.js"></script>
-    <script src="js/game/game.js"></script>
-    <script src="js/game/level1.js"></script>
-    <script src="js/game/level2.js"></script>
-    <script src="js/game/level3.js"></script>
-  </body>
+  <main class="game-field" id="gameField"></main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/data/level1-data.js"></script>
+  <script src="js/data/level2-data.js"></script>
+  <script src="js/data/level3-data.js"></script>
+  <script src="js/game/modal.js"></script>
+  <script src="js/game/game.js"></script>
+  <script src="js/game/level1.js"></script>
+  <script src="js/game/level2.js"></script>
+  <script src="js/game/level3.js"></script>
+
+</body>
 </html>

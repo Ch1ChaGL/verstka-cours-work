@@ -11,7 +11,7 @@ let level1OrigLeft = "";
 let level1OrigTop = "";
 
 function startLevel1() {
-  const data = LEVELS[1];
+  const data = LEVEL1_DATA;
   const field = document.getElementById("gameField");
 
   // 1. Случайные категории
@@ -160,7 +160,7 @@ function onLevel1MouseUp(e) {
     }
   });
 
-  const points = LEVELS[1].points;
+  const points = LEVEL1_DATA.points;
 
   if (basket) {
     const wordType = word.dataset.type;
@@ -179,13 +179,13 @@ function onLevel1MouseUp(e) {
 
       const countEl = basket.querySelector(".basket-count");
       if (countEl) {
-        countEl.textContent = `${done[basketType]} / ${LEVELS[1].level.wordsPerCategory}`;
+        countEl.textContent = `${done[basketType]} / ${LEVEL1_DATA.level.wordsPerCategory}`;
       }
 
       basket.classList.add("basket-flash");
       setTimeout(() => basket.classList.remove("basket-flash"), 300);
 
-      if (done[basketType] === LEVELS[1].level.wordsPerCategory) {
+      if (done[basketType] === LEVEL1_DATA.level.wordsPerCategory) {
         gameState.score += points.categoryComplete;
         showScoreChange(points.categoryComplete, 400); // ← задержка 400 мс
 
@@ -225,10 +225,19 @@ function onLevel1MouseUp(e) {
       word.style.top = level1OrigTop;
     }
   } else {
-    // Отпустили вне корзины — вернуть на место
-    word.style.position = "";
-    word.style.left = level1OrigLeft;
-    word.style.top = level1OrigTop;
+    // Отпустили вне корзины: слово остаётся там, куда его перетащили
+    const field = document.getElementById("gameField");
+    const baskets = document.querySelector(".level1-baskets");
+
+    // крайние точки, дальше которых слово не пускаем
+    const maxLeft = field.clientWidth - word.offsetWidth; // правый край
+    const maxTop = baskets.offsetTop - word.offsetHeight; // верх корзин
+
+    const left = parseFloat(word.style.left);
+    const top = parseFloat(word.style.top);
+
+    word.style.left = Math.max(0, Math.min(left, maxLeft)) + "px";
+    word.style.top = Math.max(0, Math.min(top, maxTop)) + "px";
   }
 
   // Очистка

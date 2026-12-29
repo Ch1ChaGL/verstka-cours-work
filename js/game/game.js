@@ -11,7 +11,8 @@ const gameState = {
   timeLimit: 0,
   timerId: null,
   levelData: null,
-  adminMode: false,
+  adminMode: false, // режим проверки: результат не сохраняется
+  paused: false,
 };
 
 // Реестр уровней
@@ -31,7 +32,12 @@ function initGame() {
 
   // game.html?level=2 — быстрый запуск нужного уровня для проверки
   const asked = Number(new URLSearchParams(location.search).get("level"));
-  startLevel(LEVELS[asked] ? asked : 1);
+  gameState.adminMode = Boolean(LEVELS[asked]);
+  if (gameState.adminMode) {
+    document.getElementById("playerName").textContent =
+      "🛠 Режим проверки - Админ";
+  }
+  startLevel(gameState.adminMode ? asked : 1);
 }
 
 // ===== Запуск уровня =====
@@ -69,6 +75,23 @@ function startLevel(levelNumber) {
   } else if (levelNumber === 3) {
     startLevel3();
   }
+}
+
+// Единственное место, где результат сохраняется
+function saveResult() {
+  if (gameState.adminMode) return;
+  Storage.saveResult({
+    nickname: gameState.nickname,
+    score: gameState.score,
+    level: gameState.currentLevel,
+  });
+}
+
+// Приписка для окон
+function savedText() {
+  return gameState.adminMode
+    ? "Админ-режим: результат не сохранён."
+    : "Результат сохранён.";
 }
 
 // ===== Шапка =====
@@ -122,14 +145,13 @@ function onTimeOut() {
   stopLevel2();
   stopLevel3();
 
-  Storage.saveResult({
-    nickname: gameState.nickname,
-    score: gameState.score,
-    level: gameState.currentLevel,
-  });
+  saveResult();
 
-  alert("⏰ Время вышло! Уровень провален. Результат сохранён.");
-  window.location.href = "rating.html";
+  gameState.timerId = null;
+  showModal(
+    `⏰ Время вышло! Уровень провален. ${savedText()}`,
+    () => (window.location.href = "rating.html"),
+  );
 }
 
 // ===== Бонус за скорость =====
@@ -146,7 +168,26 @@ function getSpeedBonus(timeLeft, speedBonus) {
 
 // ===== Завершение игры досрочно =====
 function finishLevel() {
-  if (!confirm("Завершить игру? Результат будет сохранён.")) return;
+  if (!gameState.timerId) return; // уровень уже закончился
+
+  // пауза, пока открыто окно
+  gameState.paused = true;
+  // clearInterval(gameState.timerId);
+  // gameState.timerId = null;
+
+  const question = gameState.adminMode
+    ? "Завершить игру? Админ-режим: результат не сохранится."
+    : "Завершить игру? Результат будет сохранён.";
+  showModal(question, endGame, () => {
+    // gameState.paused = false;
+    // startTimer();
+  });
+}
+
+function endGame() {
+  gameState.paused = false;
+  stopLevel2();
+  stopLevel3();
 
   if (gameState.timerId) {
     clearInterval(gameState.timerId);
@@ -154,14 +195,12 @@ function finishLevel() {
   }
 
   // Сохраняем результат
-  Storage.saveResult({
-    nickname: gameState.nickname,
-    score: gameState.score,
-    level: gameState.currentLevel,
-  });
+  saveResult();
 
-  alert("Игра завершена. Результат сохранён.");
-  window.location.href = "index.html";
+  showModal(
+    `Игра завершена. ${savedText()}`,
+    () => (window.location.href = "index.html"),
+  );
 }
 
 // ===== Успешное прохождение уровня =====
@@ -170,34 +209,35 @@ function onLevelComplete() {
     clearInterval(gameState.timerId);
     gameState.timerId = null;
   }
+  gameState.paused = false;
 
   const level = LEVELS[gameState.currentLevel].level;
   const bonus = getSpeedBonus(gameState.timeLeft, level.speedBonus);
 
+  let text = "🎉 Уровень пройден!";
   if (bonus > 0) {
     gameState.score += bonus;
     updateHeader();
     showScoreChange(bonus);
-    alert(`🎉 Уровень пройден! Бонус за скорость: +${bonus} баллов.`);
-  } else {
-    alert("🎉 Уровень пройден!");
+    text += ` Бонус за скорость: +${bonus} баллов.`;
   }
 
-  if (LEVELS[gameState.currentLevel + 1]) {
-    startLevel(gameState.currentLevel + 1);
-  } else {
-    onGameComplete();
-  }
+  // следующий уровень начнётся только после нажатия «ОК»
+  showModal(text, () => {
+    if (LEVELS[gameState.currentLevel + 1]) {
+      startLevel(gameState.currentLevel + 1);
+    } else {
+      onGameComplete();
+    }
+  });
 }
 
 function onGameComplete() {
-  Storage.saveResult({
-    nickname: gameState.nickname,
-    score: gameState.score,
-    level: gameState.currentLevel,
-  });
-  alert("🏆 Игра завершена! Ваш результат сохранён.");
-  window.location.href = "rating.html";
+  saveResult();
+  showModal(
+    `🏆 Игра завершена! ${savedText()}`,
+    () => (window.location.href = "rating.html"),
+  );
 }
 
 // ===== Общие всплывашки =====
