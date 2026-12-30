@@ -172,15 +172,15 @@ function finishLevel() {
 
   // пауза, пока открыто окно
   gameState.paused = true;
-  // clearInterval(gameState.timerId);
-  // gameState.timerId = null;
+  clearInterval(gameState.timerId);
+  gameState.timerId = null;
 
   const question = gameState.adminMode
     ? "Завершить игру? Админ-режим: результат не сохранится."
     : "Завершить игру? Результат будет сохранён.";
   showModal(question, endGame, () => {
-    // gameState.paused = false;
-    // startTimer();
+    gameState.paused = false;
+    startTimer();
   });
 }
 
