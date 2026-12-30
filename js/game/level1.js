@@ -4,15 +4,12 @@
  * Всплывашки (баллы, штраф времени) — в game.js (общие).
  */
 
-let level1Dragging = null;
-let level1DragOffsetX = 0;
-let level1DragOffsetY = 0;
-let level1OrigLeft = "";
-let level1OrigTop = "";
+// Всё состояние уровня в одном объекте. null — уровень не запущен
+let level1 = null;
 
 function startLevel1() {
   const data = LEVEL1_DATA;
-  const field = document.getElementById("gameField");
+  const field = document.getElementById('gameField');
 
   // 1. Случайные категории
   const cats = [...data.categories].sort(() => Math.random() - 0.5);
@@ -20,10 +17,10 @@ function startLevel1() {
 
   // 2. Слова для каждой категории
   const chosenWords = [];
-  chosenCats.forEach((cat) => {
+  chosenCats.forEach(cat => {
     const words = data.words[cat.id] || [];
     const shuffled = [...words].sort(() => Math.random() - 0.5);
-    shuffled.slice(0, data.level.wordsPerCategory).forEach((word) => {
+    shuffled.slice(0, data.level.wordsPerCategory).forEach(word => {
       chosenWords.push({ word, category: cat.id });
     });
   });
@@ -32,22 +29,25 @@ function startLevel1() {
   chosenWords.sort(() => Math.random() - 0.5);
 
   // 4. Состояние
-  gameState.levelData = {
-    categories: chosenCats,
-    words: chosenWords,
-    total: chosenWords.length,
-    done: 0,
-    basketsDone: {},
+  level1 = {
+    total: chosenWords.length, // сколько слов нужно разложить
+    done: 0, // сколько уже разложено
+    basketsDone: {}, // сколько слов в каждой корзине
+    dragging: null, // слово, которое сейчас тащим
+    offsetX: 0, // где внутри слова зажали мышь
+    offsetY: 0,
+    origLeft: '', // откуда взяли слово
+    origTop: ''
   };
-  chosenCats.forEach((c) => (gameState.levelData.basketsDone[c.id] = 0));
+  chosenCats.forEach(c => level1.basketsDone[c.id] = 0);
 
   // 5. Корзины
-  const basketsWrap = document.createElement("div");
-  basketsWrap.className = "level1-baskets";
+  const basketsWrap = document.createElement('div');
+  basketsWrap.className = 'level1-baskets';
 
-  chosenCats.forEach((cat) => {
-    const el = document.createElement("div");
-    el.className = "level1-basket";
+  chosenCats.forEach(cat => {
+    const el = document.createElement('div');
+    el.className = 'level1-basket';
     el.dataset.type = cat.id;
     el.innerHTML = `
       <span class="basket-label">${cat.label}</span>
@@ -59,19 +59,19 @@ function startLevel1() {
   field.appendChild(basketsWrap);
 
   // 6. Слова
-  const wordsWrap = document.createElement("div");
-  wordsWrap.className = "level1-words";
+  const wordsWrap = document.createElement('div');
+  wordsWrap.className = 'level1-words';
 
   chosenWords.forEach((w, index) => {
-    const el = document.createElement("div");
-    el.className = "level1-word";
+    const el = document.createElement('div');
+    el.className = 'level1-word';
     el.textContent = w.word;
     el.dataset.type = w.category;
     el.dataset.index = index;
 
-    el.style.left = 5 + Math.random() * 75 + "%";
-    el.style.top = 5 + Math.random() * 55 + "%";
-    el.style.animationDelay = index * 0.06 + "s";
+    el.style.left = (5 + Math.random() * 75) + '%';
+    el.style.top = (5 + Math.random() * 55) + '%';
+    el.style.animationDelay = (index * 0.06) + 's';
 
     wordsWrap.appendChild(el);
   });
@@ -82,79 +82,87 @@ function startLevel1() {
   initLevel1Drag();
 }
 
+// Остановка: снимает обработчики мыши и очищает состояние
+function stopLevel1() {
+  if (!level1) return;
+  document.removeEventListener('mousemove', onLevel1MouseMove);
+  document.removeEventListener('mouseup', onLevel1MouseUp);
+  level1 = null;
+}
+
 // ===== Drag & Drop =====
 function initLevel1Drag() {
-  const words = document.querySelectorAll(".level1-word");
-  const baskets = document.querySelectorAll(".level1-basket");
+  const words = document.querySelectorAll('.level1-word');
+  const baskets = document.querySelectorAll('.level1-basket');
 
-  words.forEach((word) => {
-    word.addEventListener("mousedown", onLevel1MouseDown);
+  words.forEach(word => {
+    word.addEventListener('mousedown', onLevel1MouseDown);
   });
 
-  baskets.forEach((basket) => {
-    basket.addEventListener("mouseover", () => {
-      if (level1Dragging) basket.classList.add("hover");
+  baskets.forEach(basket => {
+    basket.addEventListener('mouseover', () => {
+      if (level1?.dragging) basket.classList.add('hover');
     });
-    basket.addEventListener("mouseout", () => {
-      basket.classList.remove("hover");
+    basket.addEventListener('mouseout', () => {
+      basket.classList.remove('hover');
     });
   });
 }
 
 function onLevel1MouseDown(e) {
   const word = e.currentTarget;
-  if (word.classList.contains("placed")) return;
+  if (word.classList.contains('placed')) return;
 
   // Снимаем анимацию появления — чтобы при возврате не прыгало
-  word.style.animation = "none";
+  word.style.animation = 'none';
 
-  level1Dragging = word;
-  word.classList.add("dragging");
+  level1.dragging = word;
+  word.classList.add('dragging');
 
   // Запоминаем исходные позиции
-  level1OrigLeft = word.style.left;
-  level1OrigTop = word.style.top;
+  level1.origLeft = word.style.left;
+  level1.origTop = word.style.top;
 
   const rect = word.getBoundingClientRect();
-  level1DragOffsetX = e.clientX - rect.left;
-  level1DragOffsetY = e.clientY - rect.top;
+  level1.offsetX = e.clientX - rect.left;
+  level1.offsetY = e.clientY - rect.top;
 
-  document.addEventListener("mousemove", onLevel1MouseMove);
-  document.addEventListener("mouseup", onLevel1MouseUp);
+  document.addEventListener('mousemove', onLevel1MouseMove);
+  document.addEventListener('mouseup', onLevel1MouseUp);
 
   e.preventDefault();
 }
 
 function onLevel1MouseMove(e) {
-  if (!level1Dragging) return;
+  if (!level1?.dragging) return;
 
-  const field = document.getElementById("gameField");
+  const field = document.getElementById('gameField');
   const fieldRect = field.getBoundingClientRect();
 
-  level1Dragging.style.position = "absolute";
-  level1Dragging.style.left =
-    e.clientX - fieldRect.left - level1DragOffsetX + "px";
-  level1Dragging.style.top =
-    e.clientY - fieldRect.top - level1DragOffsetY + "px";
+  level1.dragging.style.position = 'absolute';
+  level1.dragging.style.left = (e.clientX - fieldRect.left - level1.offsetX) + 'px';
+  level1.dragging.style.top = (e.clientY - fieldRect.top - level1.offsetY) + 'px';
 }
 
 function onLevel1MouseUp(e) {
-  if (!level1Dragging) return;
+  if (!level1?.dragging) return;
 
-  const word = level1Dragging;
-  word.classList.remove("dragging");
+  const word = level1.dragging;
+  // перетаскивание закончилось: убираем обработчики
+  level1.dragging = null;
+  document.removeEventListener('mousemove', onLevel1MouseMove);
+  document.removeEventListener('mouseup', onLevel1MouseUp);
+  word.classList.remove('dragging');
 
   // Ищем корзину по координатам вручную
   let basket = null;
-  const baskets = document.querySelectorAll(".level1-basket");
+  const baskets = document.querySelectorAll('.level1-basket');
 
-  baskets.forEach((b) => {
+  baskets.forEach(b => {
     const rect = b.getBoundingClientRect();
     if (
-      e.clientX >= rect.left &&
-      e.clientX <= rect.right &&
-      e.clientY >= rect.top &&
-      e.clientY <= rect.bottom
+      e.clientX >= rect.left && e.clientX <= rect.right &&
+      e.clientY >= rect.top && e.clientY <= rect.bottom
     ) {
       basket = b;
     }
@@ -168,45 +176,47 @@ function onLevel1MouseUp(e) {
 
     if (wordType === basketType) {
       // ===== ПРАВИЛЬНО =====
-      word.classList.add("placed");
+      word.classList.add('placed');
       setTimeout(() => word.remove(), 300);
 
       gameState.score += points.correctDrop;
       showScoreChange(points.correctDrop);
 
-      const done = gameState.levelData.basketsDone;
+      const done = level1.basketsDone;
       done[basketType]++;
 
-      const countEl = basket.querySelector(".basket-count");
+      const countEl = basket.querySelector('.basket-count');
       if (countEl) {
         countEl.textContent = `${done[basketType]} / ${LEVEL1_DATA.level.wordsPerCategory}`;
       }
 
-      basket.classList.add("basket-flash");
-      setTimeout(() => basket.classList.remove("basket-flash"), 300);
+      basket.classList.add('basket-flash');
+      setTimeout(() => basket.classList.remove('basket-flash'), 300);
 
       if (done[basketType] === LEVEL1_DATA.level.wordsPerCategory) {
         gameState.score += points.categoryComplete;
-        showScoreChange(points.categoryComplete, 400); // ← задержка 400 мс
+        showScoreChange(points.categoryComplete, 400);   // ← задержка 400 мс
 
-        basket.classList.add("basket-complete");
-        setTimeout(() => basket.classList.remove("basket-complete"), 700);
+        basket.classList.add('basket-complete');
+        setTimeout(() => basket.classList.remove('basket-complete'), 700);
       }
 
-      gameState.levelData.done++;
+      level1.done++;
       updateHeader();
 
-      if (gameState.levelData.done >= gameState.levelData.total) {
+      if (level1.done >= level1.total) {
+        stopLevel1();
         onLevelComplete();
       }
+
     } else {
       // ===== НЕПРАВИЛЬНО =====
-      word.classList.add("shake");
-      setTimeout(() => word.classList.remove("shake"), 400);
+      word.classList.add('shake');
+      setTimeout(() => word.classList.remove('shake'), 400);
 
       // Корзина краснеет и трясётся
-      basket.classList.add("basket-error");
-      setTimeout(() => basket.classList.remove("basket-error"), 500);
+      basket.classList.add('basket-error');
+      setTimeout(() => basket.classList.remove('basket-error'), 500);
 
       // Всплывашка «−2 сек» над таймером
       showTimerPenalty(points.wrongDropPenaltySec);
@@ -220,28 +230,19 @@ function onLevel1MouseUp(e) {
       updateHeader();
 
       // Возвращаем слово на исходное место
-      word.style.position = "";
-      word.style.left = level1OrigLeft;
-      word.style.top = level1OrigTop;
+      word.style.position = '';
+      word.style.left = level1.origLeft;
+      word.style.top = level1.origTop;
     }
   } else {
-    // Отпустили вне корзины: слово остаётся там, куда его перетащили
-    const field = document.getElementById("gameField");
-    const baskets = document.querySelector(".level1-baskets");
+    // Отпустили вне корзины: слово остаётся там, куда его перетащили.
+    // Но не даём вынести его за края поля и спрятать среди корзин
+    const field = document.getElementById('gameField');
+    const baskets = document.querySelector('.level1-baskets');
+    const maxLeft = field.clientWidth - word.offsetWidth;
+    const maxTop = baskets.offsetTop - word.offsetHeight;
 
-    // крайние точки, дальше которых слово не пускаем
-    const maxLeft = field.clientWidth - word.offsetWidth; // правый край
-    const maxTop = baskets.offsetTop - word.offsetHeight; // верх корзин
-
-    const left = parseFloat(word.style.left);
-    const top = parseFloat(word.style.top);
-
-    word.style.left = Math.max(0, Math.min(left, maxLeft)) + "px";
-    word.style.top = Math.max(0, Math.min(top, maxTop)) + "px";
+    word.style.left = Math.max(0, Math.min(parseFloat(word.style.left), maxLeft)) + 'px';
+    word.style.top = Math.max(0, Math.min(parseFloat(word.style.top), maxTop)) + 'px';
   }
-
-  // Очистка
-  level1Dragging = null;
-  document.removeEventListener("mousemove", onLevel1MouseMove);
-  document.removeEventListener("mouseup", onLevel1MouseUp);
 }
